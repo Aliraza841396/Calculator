@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statistics Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .results-section {
+            background: #fff;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #3498db;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #34495e;
+            margin-bottom: 8px;
+        }
+
+        textarea, input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            font-family: 'Courier New', monospace;
+        }
+
+        textarea:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.3);
+        }
+
+        textarea {
+            height: 120px;
+            resize: vertical;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid #3498db;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .data-display {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .data-display h4 {
+            color: #495057;
+            margin-bottom: 10px;
+        }
+
+        .data-list {
+            font-family: 'Courier New', monospace;
+            color: #6c757d;
+            line-height: 1.6;
+        }
+
+        .error {
+            color: #e74c3c;
+            background: #fdf2f2;
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid #f5c6cb;
+            margin: 10px 0;
+        }
+
+        .info {
+            color: #856404;
+            background: #fff3cd;
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid #ffeaa7;
+            margin: 10px 0;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .button-group {
+                justify-content: center;
+            }
+        }
+
+        .chart-container {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .histogram {
+            display: flex;
+            align-items: end;
+            justify-content: center;
+            gap: 2px;
+            height: 200px;
+            margin: 20px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .bar {
+            background: linear-gradient(to top, #3498db, #2980b9);
+            min-width: 20px;
+            border-radius: 3px 3px 0 0;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .bar:hover {
+            opacity: 0.8;
+            transform: scaleY(1.1);
+        }
+
+        .bar-label {
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 10px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Statistics Calculator</h1>
+            <p>Analyze your data with comprehensive statistical functions</p>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <h2 class="section-title">Data Input</h2>
+                
+                <div class="input-group">
+                    <label for="dataInput">Enter Data (comma-separated numbers):</label>
+                    <textarea id="dataInput" placeholder="1, 2, 3, 4, 5, 6, 7, 8, 9, 10"></textarea>
+                    <div class="info">
+                        Example: 1, 2, 3, 4, 5 or 1.5, 2.3, 4.7, 8.1
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" onclick="calculateStats()">Calculate Statistics</button>
+                    <button class="btn-secondary" onclick="generateSample()">Sample Data</button>
+                    <button class="btn-danger" onclick="clearData()">Clear</button>
+                    <button class="btn-success" onclick="exportResults()">Export Results</button>
+                </div>
+
+                <div class="input-group">
+                    <label for="confidenceLevel">Confidence Level (%):</label>
+                    <input type="text" id="confidenceLevel" value="95" placeholder="95">
+                </div>
+            </div>
+
+            <div class="results-section">
+                <h2 class="section-title">Statistical Results</h2>
+                
+                <div id="errorContainer"></div>
+                
+                <div class="results-grid" id="resultsGrid">
+                    <!-- Results will be populated here -->
+                </div>
+
+                <div class="data-display" id="dataDisplay" style="display: none;">
+                    <h4>Processed Data</h4>
+                    <div class="data-list" id="dataList"></div>
+                </div>
+
+                <div class="chart-container" id="chartContainer" style="display: none;">
+                    <h4>Data Visualization</h4>
+                    <div class="histogram" id="histogram"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentData = [];
+
+        // Statistical calculation functions
+        function mean(data) {
+            return data.reduce((sum, value) => sum + value, 0) / data.length;
+        }
+
+        function median(data) {
+            const sorted = [...data].sort((a, b) => a - b);
+            const mid = Math.floor(sorted.length / 2);
+            return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+        }
+
+        function mode(data) {
+            const frequency = {};
+            data.forEach(value => {
+                frequency[value] = (frequency[value] || 0) + 1;
+            });
+            
+            const maxFreq = Math.max(...Object.values(frequency));
+            const modes = Object.keys(frequency).filter(key => frequency[key] === maxFreq);
+            
+            return modes.length === data.length ? 'No mode' : modes.map(Number);
+        }
+
+        function variance(data) {
+            const avg = mean(data);
+            return data.reduce((sum, value) => sum + Math.pow(value - avg, 2), 0) / data.length;
+        }
+
+        function standardDeviation(data) {
+            return Math.sqrt(variance(data));
+        }
+
+        function sampleVariance(data) {
+            const avg = mean(data);
+            return data.reduce((sum, value) => sum + Math.pow(value - avg, 2), 0) / (data.length - 1);
+        }
+
+        function sampleStandardDeviation(data) {
+            return Math.sqrt(sampleVariance(data));
+        }
+
+        function range(data) {
+            return Math.max(...data) - Math.min(...data);
+        }
+
+        function quartiles(data) {
+            const sorted = [...data].sort((a, b) => a - b);
+            const n = sorted.length;
+            
+            const q1 = percentile(sorted, 25);
+            const q2 = median(sorted);
+            const q3 = percentile(sorted, 75);
+            
+            return { q1, q2, q3, iqr: q3 - q1 };
+        }
+
+        function percentile(data, p) {
+            const sorted = [...data].sort((a, b) => a - b);
+            const index = (p / 100) * (sorted.length - 1);
+            
+            if (Math.floor(index) === index) {
+                return sorted[index];
+            } else {
+                const lower = sorted[Math.floor(index)];
+                const upper = sorted[Math.ceil(index)];
+                return lower + (upper - lower) * (index - Math.floor(index));
+            }
+        }
+
+        function skewness(data) {
+            const avg = mean(data);
+            const std = standardDeviation(data);
+            const n = data.length;
+            
+            const skew = data.reduce((sum, value) => {
+                return sum + Math.pow((value - avg) / std, 3);
+            }, 0) / n;
+            
+            return skew;
+        }
+
+        function kurtosis(data) {
+            const avg = mean(data);
+            const std = standardDeviation(data);
+            const n = data.length;
+            
+            const kurt = data.reduce((sum, value) => {
+                return sum + Math.pow((value - avg) / std, 4);
+            }, 0) / n;
+            
+            return kurt - 3; // Excess kurtosis
+        }
+
+        function confidenceInterval(data, confidence = 95) {
+            const n = data.length;
+            const avg = mean(data);
+            const std = sampleStandardDeviation(data);
+            
+            // Using t-distribution approximation for small samples
+            const tValue = getTValue(confidence, n - 1);
+            const margin = tValue * (std / Math.sqrt(n));
+            
+            return {
+                lower: avg - margin,
+                upper: avg + margin,
+                margin: margin
+            };
+        }
+
+        function getTValue(confidence, df) {
+            // Simplified t-values for common confidence levels
+            const tTable = {
+                90: { 1: 6.314, 5: 2.015, 10: 1.812, 20: 1.725, 30: 1.697, 60: 1.671, 120: 1.658, Infinity: 1.645 },
+                95: { 1: 12.706, 5: 2.571, 10: 2.228, 20: 2.086, 30: 2.042, 60: 2.000, 120: 1.980, Infinity: 1.960 },
+                99: { 1: 63.657, 5: 4.032, 10: 3.169, 20: 2.845, 30: 2.750, 60: 2.660, 120: 2.617, Infinity: 2.576 }
+            };
+            
+            const levels = tTable[confidence] || tTable[95];
+            const dfs = Object.keys(levels).map(Number).sort((a, b) => a - b);
+            
+            for (let i = 0; i < dfs.length; i++) {
+                if (df <= dfs[i] || dfs[i] === Infinity) {
+                    return levels[dfs[i]];
+                }
+            }
+            return levels[Infinity];
+        }
+
+        function parseData() {
+            const input = document.getElementById('dataInput').value.trim();
+            if (!input) {
+                throw new Error('Please enter some data');
+            }
+
+            const data = input.split(',').map(str => {
+                const num = parseFloat(str.trim());
+                if (isNaN(num)) {
+                    throw new Error(`Invalid number: "${str.trim()}"`);
+                }
+                return num;
+            });
+
+            if (data.length < 2) {
+                throw new Error('Please enter at least 2 numbers');
+            }
+
+            return data;
+        }
+
+        function displayError(message) {
+            const errorContainer = document.getElementById('errorContainer');
+            errorContainer.innerHTML = `<div class="error">Error: ${message}</div>`;
+            
+            // Clear results
+            document.getElementById('resultsGrid').innerHTML = '';
+            document.getElementById('dataDisplay').style.display = 'none';
+            document.getElementById('chartContainer').style.display = 'none';
+        }
+
+        function clearError() {
+            document.getElementById('errorContainer').innerHTML = '';
+        }
+
+        function calculateStats() {
+            try {
+                clearError();
+                currentData = parseData();
+                
+                const confidenceLevel = parseFloat(document.getElementById('confidenceLevel').value) || 95;
+                
+                // Calculate all statistics
+                const stats = {
+                    count: currentData.length,
+                    mean: mean(currentData),
+                    median: median(currentData),
+                    mode: mode(currentData),
+                    min: Math.min(...currentData),
+                    max: Math.max(...currentData),
+                    range: range(currentData),
+                    variance: variance(currentData),
+                    stdDev: standardDeviation(currentData),
+                    sampleVar: sampleVariance(currentData),
+                    sampleStdDev: sampleStandardDeviation(currentData),
+                    skewness: skewness(currentData),
+                    kurtosis: kurtosis(currentData)
+                };
+
+                const quartileData = quartiles(currentData);
+                const ci = confidenceInterval(currentData, confidenceLevel);
+
+                displayResults(stats, quartileData, ci, confidenceLevel);
+                displayData();
+                createHistogram();
+
+            } catch (error) {
+                displayError(error.message);
+            }
+        }
+
+        function displayResults(stats, quartileData, ci, confidenceLevel) {
+            const resultsGrid = document.getElementById('resultsGrid');
+            
+            const formatValue = (value) => {
+                if (Array.isArray(value)) {
+                    return value.join(', ');
+                }
+                if (typeof value === 'string') {
+                    return value;
+                }
+                return typeof value === 'number' ? value.toFixed(4) : value;
+            };
+
+            const results = [
+                { label: 'Count (n)', value: stats.count },
+                { label: 'Mean', value: formatValue(stats.mean) },
+                { label: 'Median', value: formatValue(stats.median) },
+                { label: 'Mode', value: formatValue(stats.mode) },
+                { label: 'Minimum', value: formatValue(stats.min) },
+                { label: 'Maximum', value: formatValue(stats.max) },
+                { label: 'Range', value: formatValue(stats.range) },
+                { label: 'Q1', value: formatValue(quartileData.q1) },
+                { label: 'Q3', value: formatValue(quartileData.q3) },
+                { label: 'IQR', value: formatValue(quartileData.iqr) },
+                { label: 'Population Variance', value: formatValue(stats.variance) },
+                { label: 'Population Std Dev', value: formatValue(stats.stdDev) },
+                { label: 'Sample Variance', value: formatValue(stats.sampleVar) },
+                { label: 'Sample Std Dev', value: formatValue(stats.sampleStdDev) },
+                { label: 'Skewness', value: formatValue(stats.skewness) },
+                { label: 'Kurtosis', value: formatValue(stats.kurtosis) },
+                { label: `${confidenceLevel}% CI Lower`, value: formatValue(ci.lower) },
+                { label: `${confidenceLevel}% CI Upper`, value: formatValue(ci.upper) }
+            ];
+
+            resultsGrid.innerHTML = results.map(result => `
+                <div class="stat-card">
+                    <div class="stat-label">${result.label}</div>
+                    <div class="stat-value">${result.value}</div>
+                </div>
+            `).join('');
+        }
+
+        function displayData() {
+            const dataDisplay = document.getElementById('dataDisplay');
+            const dataList = document.getElementById('dataList');
+            
+            const sortedData = [...currentData].sort((a, b) => a - b);
+            dataList.textContent = `Sorted Data: ${sortedData.join(', ')}`;
+            dataDisplay.style.display = 'block';
+        }
+
+        function createHistogram() {
+            const histogram = document.getElementById('histogram');
+            const chartContainer = document.getElementById('chartContainer');
+            
+            // Create bins for histogram
+            const min = Math.min(...currentData);
+            const max = Math.max(...currentData);
+            const binCount = Math.min(10, Math.floor(Math.sqrt(currentData.length)));
+            const binWidth = (max - min) / binCount;
+            
+            const bins = Array(binCount).fill(0);
+            const binLabels = [];
+            
+            for (let i = 0; i < binCount; i++) {
+                const binStart = min + i * binWidth;
+                const binEnd = min + (i + 1) * binWidth;
+                binLabels.push(`${binStart.toFixed(1)}-${binEnd.toFixed(1)}`);
+            }
+            
+            currentData.forEach(value => {
+                let binIndex = Math.floor((value - min) / binWidth);
+                if (binIndex >= binCount) binIndex = binCount - 1;
+                bins[binIndex]++;
+            });
+            
+            const maxBinCount = Math.max(...bins);
+            
+            histogram.innerHTML = bins.map((count, i) => {
+                const height = (count / maxBinCount) * 150;
+                return `
+                    <div class="bar" style="height: ${height}px;" title="${binLabels[i]}: ${count} values">
+                        <div class="bar-label">${count}</div>
+                    </div>
+                `;
+            }).join('');
+            
+            chartContainer.style.display = 'block';
+        }
+
+        function generateSample() {
+            const sampleData = [];
+            for (let i = 0; i < 20; i++) {
+                sampleData.push(Math.round((Math.random() * 100) * 10) / 10);
+            }
+            document.getElementById('dataInput').value = sampleData.join(', ');
+        }
+
+        function clearData() {
+            document.getElementById('dataInput').value = '';
+            document.getElementById('resultsGrid').innerHTML = '';
+            document.getElementById('dataDisplay').style.display = 'none';
+            document.getElementById('chartContainer').style.display = 'none';
+            clearError();
+            currentData = [];
+        }
+
+        function exportResults() {
+            if (currentData.length === 0) {
+                alert('No data to export. Please calculate statistics first.');
+                return;
+            }
+
+            const confidenceLevel = parseFloat(document.getElementById('confidenceLevel').value) || 95;
+            const stats = {
+                count: currentData.length,
+                mean: mean(currentData),
+                median: median(currentData),
+                min: Math.min(...currentData),
+                max: Math.max(...currentData),
+                range: range(currentData),
+                variance: variance(currentData),
+                stdDev: standardDeviation(currentData),
+                sampleVar: sampleVariance(currentData),
+                sampleStdDev: sampleStandardDeviation(currentData)
+            };
+
+            const quartileData = quartiles(currentData);
+            const ci = confidenceInterval(currentData, confidenceLevel);
+
+            const exportData = `
+Statistics Report
+================
+Data: ${currentData.join(', ')}
+
+Descriptive Statistics:
+- Count: ${stats.count}
+- Mean: ${stats.mean.toFixed(4)}
+- Median: ${stats.median.toFixed(4)}
+- Minimum: ${stats.min}
+- Maximum: ${stats.max}
+- Range: ${stats.range.toFixed(4)}
+- Q1: ${quartileData.q1.toFixed(4)}
+- Q3: ${quartileData.q3.toFixed(4)}
+- IQR: ${quartileData.iqr.toFixed(4)}
+
+Variability:
+- Population Variance: ${stats.variance.toFixed(4)}
+- Population Standard Deviation: ${stats.stdDev.toFixed(4)}
+- Sample Variance: ${stats.sampleVar.toFixed(4)}
+- Sample Standard Deviation: ${stats.sampleStdDev.toFixed(4)}
+
+${confidenceLevel}% Confidence Interval:
+- Lower Bound: ${ci.lower.toFixed(4)}
+- Upper Bound: ${ci.upper.toFixed(4)}
+
+Generated on: ${new Date().toLocaleString()}
+            `.trim();
+
+            const blob = new Blob([exportData], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'statistics_report.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Initialize with sample data
+        window.onload = function() {
+            document.getElementById('dataInput').value = '12, 15, 18, 20, 22, 25, 28, 30, 32, 35, 38, 40, 42, 45, 48';
+        };
+    </script>
+</body>
+</html>
